@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase Magistral: Emergencias Cardiovasculares</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@500;900&display=swap');
+        body, html {
+            margin: 0; padding: 0; width: 100vw; height: 100vh;
+            overflow: hidden; font-family: 'Roboto', sans-serif; background-color: #0d0d0d;
+        }
+        #slider { width: 100%; height: 100%; position: relative; }
+
+        .slide {
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+            display: flex; flex-direction: row; justify-content: space-between; align-items: center;
+            padding: 3% 5%; box-sizing: border-box; opacity: 0;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none; transform: translateX(50px);
+        }
+        .slide.active { opacity: 1; pointer-events: all; transform: translateX(0); z-index: 10; }
+
+        /* Contenedores de Pantalla Dividida */
+        .content-box {
+            flex: 0 0 58%; display: flex; flex-direction: column; justify-content: center;
+            height: 100%; word-wrap: break-word; overflow-wrap: break-word;
+            padding-right: 2%;
+        }
+        .visual-box {
+            flex: 0 0 38%; display: flex; justify-content: flex-end; align-items: center;
+            height: 100%; width: 100%;
+        }
+
+        /* Tipografías Gigantes para Salas Grandes */
+        h1 { font-size: 4.8vw; margin-bottom: 2vh; font-weight: 900; line-height: 1.1; margin-top:0; text-shadow: 3px 3px 6px rgba(0,0,0,0.3); }
+        p { font-size: 3vw; line-height: 1.4; font-weight: 500; margin:0; white-space: pre-line; }
+
+        /* Imágenes Interactivas */
+        .interactive-img {
+            max-width: 100%; max-height: 80vh; border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); cursor: pointer;
+            object-fit: contain; transition: transform 0.3s;
+            background-color: #fff;
+        }
+        .interactive-img:hover { transform: scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.7); }
+
+        /* Video Container */
+        .video-container {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0;
+            border-radius: 15px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        /* Controles Inferiores */
+        .controls {
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+            z-index: 100; display: flex; gap: 30px; background: rgba(255,255,255,0.9);
+            padding: 10px 40px; border-radius: 50px; box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+        .controls button { background: none; border: none; font-size: 2.2vw; cursor: pointer; font-weight: bold; color: #111; }
+        .controls button:hover { transform: scale(1.2); }
+
+        .progress {
+            position: fixed; bottom: 0; left: 0; height: 12px; background: #FF6B6B;
+            z-index: 100; transition: width 0.3s;
+        }
+
+        /* Modal de Zoom */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100vw; height: 100vh; background-color: rgba(0,0,0,0.95);
+            justify-content: center; align-items: center;
+        }
+        .modal-content { max-width: 95vw; max-height: 95vh; object-fit: contain; }
+        .close-btn { position: absolute; top: 20px; right: 40px; color: white; font-size: 60px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="slider"></div>
+    <div class="progress" id="progressBar"></div>
+    <div class="controls">
+        <button id="btnPrev">◀</button>
+        <span id="counter" style="font-size: 1.8vw; align-self: center; font-weight: bold; color: #000;">1 / X</span>
+        <button id="btnNext">▶</button>
+    </div>
+
+    <!-- Modal Zoom -->
+    <div id="imgModal" class="modal">
+        <span class="close-btn" id="closeModal">&times;</span>
+        <img class="modal-content" id="zoomedImg">
+    </div>
+
+    <script>
+        const slidesData = [{"t": "Emergencias Cardiovasculares", "c": "Detecci\u00f3n, Primeros Auxilios y Soporte Vital (AHA 2025).\nUn enfoque integral: desde la pediatr\u00eda hasta el adulto.", "bg": "#1A535C", "text": "white", "img": "", "video": ""}, {"t": "Hoja de Ruta de la Clase", "c": "1. Prevenci\u00f3n y Pediatr\u00eda.\n2. Presi\u00f3n Arterial Infantil.\n3. RCP y ACV Pedi\u00e1trico.\n4. Emergencias en Adultos (HTA, IAM, ACV).\n5. RCP Adultos.\n6. Taller Pr\u00e1ctico.", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "M\u00d3DULO I: Pediatr\u00eda", "c": "Las enfermedades cardiovasculares se gestan en la infancia. El rol del educador y el rescatista comienza en la prevenci\u00f3n.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "La Placa de Ateroma Infantil", "c": "El da\u00f1o arterial no empieza a los 50 a\u00f1os. H\u00e1bitos como el sedentarismo y la mala alimentaci\u00f3n inician la acumulaci\u00f3n de grasa en las arterias desde la ni\u00f1ez.", "bg": "#1A535C", "text": "white", "img": "[image:70]", "video": ""}, {"t": "Obesidad y Sobrepeso", "c": "El exceso de tejido adiposo exige m\u00e1s esfuerzo al coraz\u00f3n inmaduro. Es el factor n\u00famero uno para desarrollar hipertensi\u00f3n temprana.", "bg": "#FFE66D", "text": "black", "img": "[image:64]", "video": ""}, {"t": "El Enemigo: Sodio y Pantallas", "c": "Los snacks ultraprocesados y el sedentarismo tecnol\u00f3gico reducen la capacidad cardiovascular. \n\u00a1Se recomiendan 60 minutos de juego activo diario!", "bg": "#F7FFF7", "text": "black", "img": "", "video": ""}, {"t": "Presi\u00f3n Arterial en Ni\u00f1os", "c": "\u00bfDesde qu\u00e9 edad medirla?\nLas gu\u00edas pedi\u00e1tricas indican que a TODO ni\u00f1o sano se le debe tomar la presi\u00f3n a partir de los 3 A\u00d1OS.", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "\u00bfPor qu\u00e9 no antes de los 3?", "c": "Antes de esa edad el llanto altera los valores. Solo se mide si hay factores de riesgo reales: prematuridad, cardiopat\u00edas cong\u00e9nitas o problemas renales.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "El Esfigmoman\u00f3metro Pedi\u00e1trico", "c": "Usar el tama\u00f1o de brazalete correcto es CR\u00cdTICO. La bolsa inflable debe cubrir entre el 80% y el 100% de la circunferencia del brazo del ni\u00f1o.", "bg": "#1A535C", "text": "white", "img": "[image:69]", "video": ""}, {"t": "Tabla de Presi\u00f3n Arterial Pedi\u00e1trica", "c": "(Haz clic en la imagen para ampliar).\nValores de referencia de presi\u00f3n arterial normal y elevada en ni\u00f1os y ni\u00f1as seg\u00fan la edad.", "bg": "#F7FFF7", "text": "black", "img": "[image:79]", "video": ""}, {"t": "Clasificaci\u00f3n Pedi\u00e1trica", "c": "Para simplificar en emergencias, si la presi\u00f3n sist\u00f3lica supera los 120 mmHg en menores de 13 a\u00f1os, se considera elevada y requiere evaluaci\u00f3n m\u00e9dica.", "bg": "#FFE66D", "text": "black", "img": "", "video": ""}, {"t": "Actualizaci\u00f3n AHA 2025: Ni\u00f1os", "c": "Nuevas gu\u00edas de Soporte Vital B\u00e1sico Pedi\u00e1trico. Cambios vitales en la t\u00e9cnica para mejorar la supervivencia en paros cardiorrespiratorios.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "RCP Lactantes: Adi\u00f3s 2 Dedos", "c": "Ya no se recomienda comprimir con dos dedos. Se debe usar la t\u00e9cnica de los DOS PULGARES abrazando el t\u00f3rax, o el tal\u00f3n de una mano.", "bg": "#1A535C", "text": "white", "img": "", "video": ""}, {"t": "Profundidad y Frecuencia", "c": "Frecuencia: 100 a 120 lpm.\nProfundidad: 4 cm en lactantes y 5 cm en ni\u00f1os (un tercio del t\u00f3rax). \u00a1Permitir expansi\u00f3n total!", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "Ventilaciones Pedi\u00e1tricas", "c": "En caso de paro respiratorio (con pulso), la nueva gu\u00eda recomienda 20 a 30 ventilaciones por minuto. \n\u00a1Evitar hiperventilar!", "bg": "#F7FFF7", "text": "black", "img": "", "video": ""}, {"t": "DEA en Pediatr\u00eda", "c": "Para 1 a 8 a\u00f1os: Usar parches atenuadores.\nActualizaci\u00f3n: Si NO hay parches pedi\u00e1tricos, SE DEBE USAR el parche de adulto. Una descarga es mejor que ninguna.", "bg": "#1A535C", "text": "white", "img": "[image:68]", "video": ""}, {"t": "Pr\u00e1ctica: Uso del DEA Pedi\u00e1trico", "c": "Analizaremos el siguiente video sobre la colocaci\u00f3n correcta de los parches (posici\u00f3n anteroposterior) y el uso del atenuador.", "bg": "#4ECDC4", "text": "black", "img": "", "video": "https://www.youtube.com/embed/nUfTf-W8u7I"}, {"t": "\u00bfEs real el ACV en Ni\u00f1os?", "c": "S\u00ed. La incidencia es de 2.5 a 4.5 por cada 100,000 ni\u00f1os al a\u00f1o. Es una de las 10 principales causas de mortalidad infantil neurol\u00f3gica.", "bg": "#1A535C", "text": "white", "img": "[image:72]", "video": ""}, {"t": "Casos Cl\u00ednicos en Sudam\u00e9rica", "c": "Estudio del Instituto de Medicina Tropical / IPS (Paraguay): De 13 eventos documentados en neuropediatr\u00eda, el 50% ocurri\u00f3 en etapa escolar. El s\u00edntoma m\u00e1s com\u00fan (92%) fue cefalea intensa, seguido de paresia (69%).", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "Etiolog\u00eda Documentada", "c": "En Paraguay y Argentina, las causas m\u00e1s comunes documentadas no son la edad ni el peso, sino malformaciones arteriovenosas (23%), vasculitis (23%) y cardiopat\u00edas cong\u00e9nitas.", "bg": "#FFE66D", "text": "black", "img": "", "video": ""}, {"t": "Mortalidad y Secuelas Reales", "c": "Estudio en el Hospital El Cruce (Argentina) en menores de 15 a\u00f1os: Destac\u00f3 que un alto porcentaje sobrevive pero requiere rehabilitaci\u00f3n motriz si no hay intervenci\u00f3n r\u00e1pida (neuroim\u00e1genes).", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "Escala FAST Pedi\u00e1trica", "c": "F: Cara asim\u00e9trica.\nA: Debilidad en un brazo.\nS: Alteraci\u00f3n del llanto o balbuceo.\nT: Llamar a emergencias urgente.", "bg": "#F7FFF7", "text": "black", "img": "[image:65]", "video": ""}, {"t": "Caso Documentado Real", "c": "Ni\u00f1a de 6 a\u00f1os, previamente sana, sufre debilidad s\u00fabita en el brazo derecho y comisura labial ca\u00edda mientras jugaba. ACV isqu\u00e9mico por cardiopat\u00eda no diagnosticada.", "bg": "#1A535C", "text": "white", "img": "attached_image_92", "video": ""}, {"t": "Primeros Auxilios ACV Infantil", "c": "Ante un caso as\u00ed:\n1. Llamar al SEM (141).\n2. Colocar en posici\u00f3n de seguridad si no responde.\n3. NUNCA dar l\u00edquidos ni comida.\n4. Anotar la hora de inicio de s\u00edntomas.", "bg": "#FFE66D", "text": "black", "img": "", "video": ""}, {"t": "M\u00d3DULO II: Adultos", "c": "Emergencias Cardiovasculares Comunes en el Adulto: Hipertensi\u00f3n, IAM y ACV.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "Hipertensi\u00f3n en Adultos", "c": "Lectura del Man\u00f3metro: El primer ruido es la s\u00edstole (contracci\u00f3n), el cese del ruido es la di\u00e1stole (relajaci\u00f3n).", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "Valores Actualizados de PA", "c": "Tabla de clasificaci\u00f3n y valores normales actualizados de la Presi\u00f3n Arterial en adultos. (Haz clic para ampliar).", "bg": "#1A535C", "text": "white", "img": "custom_bp_adult_image", "video": ""}, {"t": "Emergencia vs Urgencia HTA", "c": "Emergencia HTA: Presi\u00f3n >180/120 mmHg CON da\u00f1o a \u00f3rganos (dolor de pecho, falta de aire, visi\u00f3n borrosa).\nUrgencia: Mismas cifras SIN s\u00edntomas graves.", "bg": "#F7FFF7", "text": "black", "img": "[image:36]", "video": ""}, {"t": "Primeros Auxilios: Crisis HTA", "c": "Reposar al paciente en posici\u00f3n Semi-Fowler (45\u00b0), tranquilizarlo, aflojar ropa. \nNUNCA intentar bajar la presi\u00f3n bruscamente con medicaci\u00f3n emp\u00edrica.", "bg": "#FFE66D", "text": "black", "img": "", "video": ""}, {"t": "Infarto Agudo de Miocardio (IAM)", "c": "Obstrucci\u00f3n de arteria coronaria.\nS\u00edntomas: Dolor opresivo retroesternal que irradia a brazo izquierdo, mand\u00edbula o cuello. Sudoraci\u00f3n fr\u00eda.", "bg": "#1A535C", "text": "white", "img": "", "video": ""}, {"t": "S\u00edntomas At\u00edpicos del IAM", "c": "En mujeres, ancianos y diab\u00e9ticos, el IAM puede presentarse sin dolor de pecho: fatiga inexplicable, mareos, dolor abdominal o n\u00e1useas.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "Primeros Auxilios: IAM", "c": "1. Llamar al SEM.\n2. Reposo absoluto.\n3. Aspirina: Si el SEM lo autoriza y no es al\u00e9rgico, masticar 300mg para evitar mayor coagulaci\u00f3n.", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "ACV en Adultos", "c": "Puede ser Isqu\u00e9mico (co\u00e1gulo) o Hemorr\u00e1gico (ruptura).\nPrimeros Auxilios: Registrar la hora exacta de inicio de s\u00edntomas. No dar comida, bebida ni aspirina.", "bg": "#1A535C", "text": "white", "img": "[image:40]", "video": ""}, {"t": "Escala FAST / Cincinnati", "c": "(Haz clic en la imagen).\nFace (Cara), Arms (Brazos), Speech (Lenguaje), Time (Tiempo).\n1 solo signo = 72% de probabilidad de ACV.", "bg": "#F7FFF7", "text": "black", "img": "[image:88]", "video": ""}, {"t": "AHA 2025: Adultos", "c": "Novedades en Reanimaci\u00f3n Cardiopulmonar. El enfoque es realizar compresiones ininterrumpidas de alta calidad.", "bg": "#FF6B6B", "text": "white", "img": "[image:89]", "video": ""}, {"t": "Compresiones Efectivas", "c": "Profundidad: 5 a 6 cent\u00edmetros.\nRitmo: 100 a 120 por minuto.\nRegla de oro 2025: Las pausas para relevar o buscar pulso no deben durar m\u00e1s de 10 SEGUNDOS.", "bg": "#4ECDC4", "text": "black", "img": "[image:87]", "video": ""}, {"t": "Uso del DEA en Adultos", "c": "Encenderlo apenas llega. Aplicar parches en t\u00f3rax desnudo (superior derecho, inferior izquierdo). Nadie toca al paciente durante el an\u00e1lisis y la descarga.", "bg": "#FFE66D", "text": "black", "img": "[image:15]", "video": ""}, {"t": "Pr\u00e1ctica: Uso del DEA en Adultos", "c": "Revisemos en video el protocolo de conexi\u00f3n r\u00e1pida de los parches y el seguimiento de las instrucciones auditivas del desfibrilador.", "bg": "#1A535C", "text": "white", "img": "", "video": "https://www.youtube.com/embed/o0m1jR01lEI"}, {"t": "Sobredosis (Naloxona)", "c": "Actualizaci\u00f3n AHA: Si se sospecha sobredosis de opioides y el paciente no respira, los rescatistas legos deben administrar Naloxona nasal de inmediato sin retrasar la RCP.", "bg": "#F7FFF7", "text": "black", "img": "", "video": ""}, {"t": "Pr\u00e1ctica: Naloxona Intranasal", "c": "Observa el procedimiento seguro para administrar el spray nasal de naloxona durante una emergencia por sobredosis de opioides.", "bg": "#FF6B6B", "text": "white", "img": "", "video": "https://www.youtube.com/embed/zHkE6X2FvK0"}, {"t": "TALLER DE SIMULACI\u00d3N", "c": "Nos dividiremos en estaciones pr\u00e1cticas.\nObjetivo: Evaluar toma de decisiones r\u00e1pidas y t\u00e9cnica motriz fina ante paros y crisis cardiovasculares.", "bg": "#FF6B6B", "text": "white", "img": "", "video": ""}, {"t": "Estaci\u00f3n 1: Toma de Presi\u00f3n Arterial", "c": "Caso: Identificaci\u00f3n de alteraciones.\nAcci\u00f3n: Medici\u00f3n correcta de PA en pacientes pedi\u00e1tricos y adultos. Reconocer valores de alerta en las tablas y decidir si es urgencia o emergencia.", "bg": "#4ECDC4", "text": "black", "img": "", "video": ""}, {"t": "Estaci\u00f3n 2: Evaluaci\u00f3n de ACV", "c": "Caso: Pacientes de diferentes edades con signos neurol\u00f3gicos s\u00fabitos.\nAcci\u00f3n: Aplicar la Escala FAST (pedi\u00e1trica y adultos) en < 1 minuto. Simular triaje, posiciones de seguridad y llamada al SEM.", "bg": "#1A535C", "text": "white", "img": "[image:35]", "video": ""}, {"t": "Estaci\u00f3n 3: RCP B\u00e1sica y DEA", "c": "Caso: Colapso s\u00fabito en adulto (posible IAM) y lactante en paro.\nAcci\u00f3n: Compresiones inmediatas ininterrumpidas (100-120 lpm). Aplicar DEA seg\u00fan la edad y los lineamientos AHA 2025.", "bg": "#FFE66D", "text": "black", "img": "", "video": ""}, {"t": "Conclusi\u00f3n del Curso", "c": "El tiempo es m\u00fasculo, el tiempo es cerebro. Tus manos entrenadas y la prevenci\u00f3n en la comunidad son la verdadera Cadena de Supervivencia.", "bg": "#F7FFF7", "text": "black", "img": "", "video": ""}];
+        const slider = document.getElementById('slider');
+
+        slidesData.forEach((data, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'slide';
+            if (index === 0) slide.classList.add('active');
+            slide.style.backgroundColor = data.bg;
+            slide.style.color = data.text;
+
+            let visualHTML = '';
+
+            if(data.video !== '') {
+                 visualHTML = `
+                    <div class="video-container">
+                        <iframe src="${data.video}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>`;
+            } else if(data.img !== '') {
+                let imgSrc = '';
+
+                // Mapeo de imagenes adjuntas personalizadas
+                if(data.img === 'attached_image_92') {
+                    imgSrc = 'image.jpg';
+                } else if(data.img === 'custom_bp_adult_image') {
+                    // Guarda la imagen de la tabla de presión de adultos en la misma carpeta con este nombre
+                    imgSrc = 'valores_presion_adultos.jpg';
+                } else {
+                    let imgId = data.img.match(/\d+/)[0];
+                    if(imgId == '15') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/285192099f71c593e19c7e4a22b0622ea4d344b4.jpg';
+                    if(imgId == '35') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/30911e34d34ee80e56fe1bcaf7e12ed53265c5b0.jpg';
+                    if(imgId == '36') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/4324b2f98dc812831dafc5c02567fd489a3e9cbf.jpg';
+                    if(imgId == '40') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/94b3b86c59fd6056ff9fefa449fa56e8eca61da8.jpg';
+                    if(imgId == '64') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/50cae4005619703accd209a09c30571f3964f0ee.jpg';
+                    if(imgId == '65') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/3be76dd31cb0550d2827a7c0ded0e873813757e1.jpg';
+                    if(imgId == '68') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/d0ab4ae908c910b244259d0c683b1556294ac83b.jpg';
+                    if(imgId == '69') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/828600b32358df128b510c13f58f5f7df145b876.jpg';
+                    if(imgId == '70') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/ae6c0f49767d8f466de0e7a4ee46d3dc6f1819ab.jpg';
+                    if(imgId == '72') imgSrc = 'https://upload.wikimedia.org/wikipedia/commons/d/d2/Head_MRI_stroke.JPG';
+                    if(imgId == '76') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/9e03bd2ae2cbd77d81af0e2a07c02bd623876ecf.jpg';
+                    if(imgId == '79') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/20636275513a2e27586cc70eaa8650eb66162567.jpg';
+                    if(imgId == '87') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/877760952092d73bb1cee8dae771ef74bcc60c01.jpg';
+                    if(imgId == '88') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/b11e82ce461560e41c131db52f24e44b9cabdc9e.jpg';
+                    if(imgId == '89') imgSrc = 'https://pplx-res.cloudinary.com/image/upload/pplx_search_images/1b36cdf0b6d315dca4b2311fbafd1c310379c774.jpg';
+                }
+
+                if(imgSrc !== '') {
+                    visualHTML = `<img src="${imgSrc}" class="interactive-img" onclick="openModal('${imgSrc}')" alt="Visual">`;
+                }
+            }
+
+            if(visualHTML === '') {
+                // Diapositiva solo texto centrada
+                slide.innerHTML = `
+                    <div class="content-box" style="flex: 1; align-items: center; text-align: center; padding: 0;">
+                        <h1 style="color: ${data.text}; font-size: 5.5vw;">${data.t}</h1>
+                        <p style="color: ${data.text}; font-size: 3.2vw; max-width: 90%;">${data.c}</p>
+                    </div>
+                `;
+            } else {
+                // Pantalla dividida
+                slide.innerHTML = `
+                    <div class="content-box">
+                        <h1 style="color: ${data.text}">${data.t}</h1>
+                        <p style="color: ${data.text}">${data.c}</p>
+                    </div>
+                    <div class="visual-box">
+                        ${visualHTML}
+                    </div>
+                `;
+            }
+            slider.appendChild(slide);
+        });
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        const counter = document.getElementById('counter');
+
+        function updateSlides() {
+            slides.forEach((s, i) => s.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+            progressBar.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+            counter.innerText = (currentSlide + 1) + ' / ' + slides.length;
+        }
+
+        function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; updateSlides(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateSlides(); } }
+
+        document.getElementById('btnNext').onclick = nextSlide;
+        document.getElementById('btnPrev').onclick = prevSlide;
+
+        const modal = document.getElementById("imgModal");
+        window.openModal = function(src) { modal.style.display = "flex"; document.getElementById("zoomedImg").src = src; }
+        document.getElementById("closeModal").onclick = function() { modal.style.display = "none"; }
+        modal.onclick = function(e) { if(e.target === modal) modal.style.display = "none"; }
+
+        window.onkeydown = (e) => {
+            if(modal.style.display === "flex" && e.key === 'Escape') modal.style.display = "none";
+            else if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) nextSlide();
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) prevSlide();
+        };
+
+        updateSlides();
+    </script>
+</body>
+</html>
